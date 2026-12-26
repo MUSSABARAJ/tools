@@ -1,1 +1,3 @@
-# tools
+# Tools
+Static pages, no server, no accounts: `speak/` (emergency medical card), `circle/` (savings circle ledger), `toolbox/` (device tests and everyday tools).
+qrcode.js: qrcode-generator 2.0.4 (MIT, Kazuhiko Arase). Font: Readex Pro (OFL, toolbox/fonts/LICENSE.txt).
