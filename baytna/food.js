@@ -57,7 +57,7 @@ el.addEventListener('click', ev => { const b = ev.target.closest('button'); if (
   else if (b.id === 'again') { const old = f.plan.slice(), lock = f.plan.map((x, i) => f.lock[i] ? byId(x) : null), ban = new Set(old.filter((_, i) => !f.lock[i]));
     // نمنع نص الطبخات الحالية غير المثبّتة حتى تطلع خطة مختلفة فعلا
     const drop = [...ban].sort(() => Math.random() - .5).slice(0, Math.ceil(ban.size / 2)), all = FOOD.allowed; FOOD.allowed = o => all(o).filter(x => !drop.includes(x.id));
-    let p; try { p = FOOD.solve(f, lock, 5, 3500, Math.random() * 1e9 | 0) } finally { FOOD.allowed = all }
+    let p; try { p = FOOD.solve(f, lock, 8, 3500, Math.random() * 1e9 | 0) } finally { FOOD.allowed = all }
     if (p) { f.plan = p.map(x => x.id); f.done = {}; openDay = -1; save(); render(); toast('خطة جديدة') } else toast('ما ضل طبخات ثانية تكفي') }
   else if (b.id === 'toset') $('f-set').scrollIntoView({behavior:'smooth'});
   else if (b.id === 'copyBuy') copy(text(FOOD.evaluate(plan(), f)));

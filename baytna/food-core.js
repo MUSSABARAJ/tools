@@ -101,7 +101,7 @@ FOOD.random = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(se
 
 // البحث: تبريد محاكى من بدايات عشوائية، وبعده فحص كل تبديل ممكن لحد ما ما يضل تحسين.
 // locks: مصفوفة طبخات مثبّتة لكل يوم (أو null)
-FOOD.solve = function (o, locks = [], runs = 5, steps = 3500, seed = 7) {
+FOOD.solve = function (o, locks = [], runs = 8, steps = 3500, seed = 7) {
   const pool = FOOD.allowed(o), n = o.days, rnd = FOOD.random(seed), s = FOOD.portions(o) * .25;
   if (pool.length < n) return null;
   const free = []; for (let i = 0; i < n; i++) if (!locks[i]) free.push(i);
@@ -110,7 +110,7 @@ FOOD.solve = function (o, locks = [], runs = 5, steps = 3500, seed = 7) {
   for (let r = 0; r < runs; r++) {
     let cur = Array.from({length:n}, (_, i) => locks[i] || pick()), cv = val(cur);
     for (let k = 0; k < steps && free.length; k++) {
-      const T = s * 4 * Math.pow(.004, k / steps), nx = cur.slice(), i = free[rnd() * free.length | 0];
+      const hot = r % 2 ? 60 : 4, T = s * hot * Math.pow(.016 / hot, k / steps), nx = cur.slice(), i = free[rnd() * free.length | 0];
       if (free.length > 1 && rnd() < .3) { const j = free[rnd() * free.length | 0]; nx[i] = cur[j]; nx[j] = cur[i] } else nx[i] = pick();
       const nv = val(nx); if (nv <= cv || rnd() < Math.exp((cv - nv) / T)) { cur = nx; cv = nv }
     }
