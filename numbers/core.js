@@ -34,13 +34,14 @@ const Core = (() => {
     if (rows.length > 1 && !rows[0].cells.some(data) && rows.slice(1, 6).some(r => r.cells.some(data))) head = rows.shift().cells;
     return {rows, width, head};
   }
+  const MONEY = /^\s*-?\s*(?:(?:JOD|JD|SAR|SR|AED|DH|EGP|LE|ILS|NIS|SYP|LBP|IQD|KWD|KD|QAR|QR|BHD|BD|OMR|YER|MAD|DZD|TND|LYD|SDG|TRY|TL|USD|US|EUR|GBP|INR|PKR|Rs)\b\.?\s*|[$€£¥₹₪₺]\s*)+|\s*(?:(?:JOD|JD|SAR|SR|AED|DH|EGP|LE|ILS|NIS|SYP|LBP|IQD|KWD|KD|QAR|QR|BHD|BD|OMR|YER|MAD|DZD|TND|LYD|SDG|TRY|TL|USD|EUR|GBP|INR|PKR|Rs)\.?|[$€£¥₹₪₺]|دينار|دنانير|ريال|درهم|جنيه|ليرة|شيكل|دولار|يورو|(?:د|ر|ج|ل|ش)\.?\s?(?:أ|ا|س|إ|م|ل|ع|ك|ق|ب|ي|ج|ت)?\.?)\s*-?\s*$/gi;
   // A cell as a number, or null. comma: true where 1.250,50 means one thousand two hundred fifty and a half.
   function amount(cell, comma) {
     let s = tidy(cell).trim(); if (!s || DATE.test(s) || /%/.test(s)) return null;
     const neg = /^\(.*\)$/.test(s) || /^[^\d]*-/.test(s) || /-$/.test(s);
-    s = s.replace(/[()\s'’]/g, '').replace(/^-|-$/g, '');
-    // a currency name or sign may stand before or after the number, nothing else
-    const m = s.match(/^(?:[A-Za-z\u0600-\u06ff.$€£¥₹₪₺]{0,6}?)-?(\d[\d.,]*|\.\d+)(?:[A-Za-z\u0600-\u06ff.$€£¥₹₪₺]{0,6})$/); if (!m) return null;
+    // Only a known currency may stand beside the number: "JOD 12" is an amount, "INV 12" is not
+    s = s.replace(/[()'’]/g, '').replace(MONEY, '').replace(/\s/g, '').replace(/^-|-$/g, '').replace(MONEY, '');
+    const m = s.match(/^(\d[\d.,]*|\.\d+)$/); if (!m) return null;
     let n = m[1].replace(/[.,]$/, '');
     if (comma) n = n.replace(/\./g, '').replace(',', '.');
     else { n = n.replace(/,/g, ''); if ((n.match(/\./g) || []).length > 1) n = n.replace(/\./g, '') }
