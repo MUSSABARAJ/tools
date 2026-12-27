@@ -22,7 +22,7 @@ const server = http.createServer((q, r) => {
   let ctx = await context(), first = await page(ctx, '');
   await first.evaluate(() => navigator.serviceWorker.ready); await first.waitForFunction(() => navigator.serviceWorker.controller);
   await new Promise(ok => { server.close(ok); server.closeAllConnections() });
-  for (const url of ['', 'speak/', 'circle/', 'toolbox/', 'numbers/', 'speak/index.html']) {
+  for (const url of ['', 'speak/', 'circle/', 'toolbox/', 'paid-twice/', 'digits/', 'speak/index.html']) {
     const p = await page(ctx, url);
     assert((await p.innerText('body')).length > 60, url + ' is empty offline');
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), url + ' is wider than a phone');
@@ -58,18 +58,24 @@ const server = http.createServer((q, r) => {
   for (const l of await g.$$eval('#uiLang option', o => o.map(x => x.value))) { await g.selectOption('#uiLang', l); assert((await g.innerText('#unsaved')).length > 15, l) }
   await ctx.close();
 
-  // Number checker: the example, a pasted table, hostile text, a file in the older Arabic encoding
-  ctx = await context(); const n = await page(ctx, 'numbers/');
-  const looks = () => n.$$eval('.check.look h2', h => h.length);
-  assert.equal(await looks(), 4); await n.click('#lang'); assert.equal(await looks(), 4);
-  await n.click('#clear'); assert(await n.isHidden('#verdict'));
-  await n.fill('#text', 'vendor,invoice,amount\n<img src=x onerror=alert(1)>,=1+1,50\n<img src=x onerror=alert(1)>,=1+1,50'); await n.waitForSelector('.check.look');
-  assert.equal(await n.$$eval('.check img', x => x.length), 0); assert.equal(await looks(), 1);
-  const [dl] = await Promise.all([n.waitForEvent('download'), n.click('#saveBtn')]);
-  assert(fs.readFileSync(await dl.path(), 'utf8').includes(`"'=1+1"`));
-  await n.setInputFiles('#file', {name: 'a.csv', mimeType: 'text/csv', buffer: Buffer.concat([Buffer.from([0xe3, 0xc8, 0xe1, 0xdb]), Buffer.from(',x\n12.5,1\n13,2\n')])});
-  await n.waitForFunction(() => document.getElementById('cAmount').selectedOptions[0].textContent === 'مبلغ');
-  await ctx.close();
+  // Invoice tools: hostile text stays text, and a pasted list is judged
+  ctx = await context(); const n = await page(ctx, 'paid-twice/'), evil = '<img src=x onerror=alert(1)>';
+  await n.fill('textarea', `vendor\tinvoice no\tamount\n${evil}\t1001\t50.5\n${evil}\t1001\t50.5\nNoor\t7\t12`); await n.click('#go');
+  await n.waitForFunction(() => document.body.innerText.includes('onerror=alert(1)')); assert.equal(await n.$$eval('main img', x => x.length), 0);
+  const d1 = await page(ctx, 'digits/');
+  await d1.fill('#mine', Array.from({length: 400}, (_, i) => (10 ** (1 + 4 * (i * 0.618 % 1))).toFixed(2)).join('\n')); await d1.click('#check');
+  assert((await d1.innerText('#verdict')).startsWith('قريبة من المتوقع')); await ctx.close();
+
+  // Household app: works offline by itself, follows a second window, and says when nothing is saved
+  ctx = await context(); const h = await page(ctx, 'baytna/'), h2 = await page(ctx, 'baytna/#food');
+  assert(await h.getAttribute('link[rel=canonical]', 'href')); await h.goto(base + 'baytna/#food');
+  await h.click('#f-kids-up'); await h2.waitForFunction(() => S.food.kids === 3);
+  await h.evaluate(() => navigator.serviceWorker.ready); await h.waitForFunction(() => navigator.serviceWorker.controller);
+  await h.evaluate(() => document.fonts.ready); assert(await h.evaluate(() => [...document.fonts].some(x => x.status === 'loaded')));
+  await ctx.setOffline(true); await h.reload(); assert((await h.innerText('#v-food')).length > 60); await ctx.close();
+  ctx = await context(); const h3 = await page(ctx, 'baytna/#food', full); assert(await h3.isVisible('#unsaved')); await ctx.close();
+  ctx = await context(); const h4 = await page(ctx, 'baytna/#food', () => { if (!localStorage['baytna1-damaged']) localStorage.baytna1 = '{"food":' });
+  assert.equal(await h4.evaluate(() => localStorage['baytna1-damaged']), '{"food":'); await ctx.close();
 
   assert.deepEqual(bad, []); await browser.close(); server.close(); server.closeAllConnections(); console.log('ok');
 })().catch(e => { console.error(e); process.exit(1) });

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>بيتنا</title>
+<meta name="claude:search" content="بيتنا: a free household app in Arabic with three tools. Food plans a week of family dinners from what is at home for any budget, with a shopping list. Safety draws the home, tests a fire in any room and shows each person's way out. Peace divides things fairly or picks an option everyone accepts. Opens on three large full-colour panels with a drawn food tray, a lit house and an olive branch.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="أداة مجانية للبيت: طبخات الأسبوع على قد الميزانية، خطة خروج وقت الحريق، وقسمة عادلة. بتشتغل بدون نت وبياناتك بتضل على جهازك.">
+<link rel="canonical" href="https://mussabaraj.github.io/tools/baytna/">
+<meta property="og:type" content="website"><meta property="og:title" content="بيتنا"><meta property="og:description" content="طبخات الأسبوع على قد الميزانية، خطة خروج وقت الحريق، وقسمة عادلة."><meta property="og:url" content="https://mussabaraj.github.io/tools/baytna/"><meta property="og:image" content="https://mussabaraj.github.io/tools/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23123a5a'/%3E%3Cpath d='M12 30 32 13l20 17v22H12z' fill='%23e9dcc3'/%3E%3Cpath d='M25 52V40a7 7 0 0 1 14 0v12z' fill='%23ffcf4d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top"><a id="home" href="#home">بيتنا</a><nav aria-label="الأقسام"><a href="#food">الأكل</a><a href="#safety">الأمان</a><a href="#peace">السلام</a></nav><button id="big" type="button" aria-pressed="false">خط أكبر</button></header>
+<p id="unsaved" role="alert" hidden>المتصفح ما عم بيحفظ على هالجهاز، فاللي بتكتبه بيروح لما تسكّر الصفحة. جرّب من نافذة عادية مش خاصة، أو فضّي مساحة.</p>
+<main id="v-home" class="view">
+  <a class="tile food" href="#food"><span><b>الأكل</b>شو نطبخ هالأسبوع، من الموجود وعلى قد الميزانية</span>
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g id="tray"></g></svg></a>
+  <a class="tile safe" href="#safety"><span><b>الأمان</b>إذا صار حريق، كل واحد من وين بيطلع</span>
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="400" height="300" fill="#123a5a"/><circle cx="62" cy="62" r="24" fill="#f6e7b4"/><circle cx="73" cy="55" r="22" fill="#123a5a"/>
+      <path d="M0 262h400v38H0z" fill="#0b2840"/><path d="M96 118h212v146H96z" fill="#e9dcc3"/><path d="M236 118h72v146h-72z" fill="#cdbb98"/><path d="M84 104h236v16H84z" fill="#f7eedc"/><path d="M256 72h34v32h-34z" fill="#cdbb98"/><rect x="120" y="86" width="40" height="18" rx="9" fill="#9fb6c4"/>
+      <g fill="#ffcf4d"><rect x="116" y="142" width="38" height="46" rx="19"/><rect x="254" y="142" width="38" height="46" rx="19"/></g><path d="M135 142v46M116 166h38M273 142v46M254 166h38" stroke="#8a6a1e" stroke-width="3"/>
+      <path d="M176 264v-66a28 28 0 0 1 56 0v66z" fill="#ffcf4d"/><path d="M176 264v-66a28 28 0 0 1 14-24v90z" fill="#7c4a24"/><path d="M190 264h42l74 36H150z" fill="#ffcf4d" opacity=".55"/>
+      <path d="M206 262c4 22 40 14 62 38" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 13"/></svg></a>
+  <a class="tile calm" href="#peace"><span><b>السلام</b>نقسم بالعدل، ونختار حل يرضي الكل</span>
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g id="olive"></g></svg></a>
+</main>
+<main id="v-food" class="view" hidden></main>
+<main id="v-safety" class="view" hidden></main>
+<main id="v-peace" class="view" hidden></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="food-core.js"></script><script src="safe-core.js"></script><script src="peace-core.js"></script>
+<script src="ui.js"></script><script src="food.js"></script><script src="safety.js"></script><script src="peace.js"></script><script src="main.js"></script>
+</body>
+</html>

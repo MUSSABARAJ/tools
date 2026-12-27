@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كاشف الأرقام الغريبة</title>
+<meta name="description" content="أداة مجانية بتفحص قائمة مبالغ بقانون بنفورد وبتقلّك وين تفتّش. الأرقام بتضل على جهازك. Free Benford&#39;s law checker for expenses, invoices and donations.">
+<link rel="canonical" href="https://mussabaraj.github.io/tools/digits/">
+<meta property="og:type" content="website"><meta property="og:title" content="كاشف الأرقام الغريبة"><meta property="og:description" content="قائمة مبالغ شكلها مش طبيعي؟ شوف وين تفتّش، والأرقام بتضل على جهازك."><meta property="og:url" content="https://mussabaraj.github.io/tools/digits/"><meta property="og:image" content="https://mussabaraj.github.io/tools/og.png"><meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:'Readex Pro';src:url(../toolbox/fonts/readex-arabic.woff2);font-weight:160 700;font-display:swap;unicode-range:U+0600-06FF,U+200C-200E}
+@font-face{font-family:'Readex Pro';src:url(../toolbox/fonts/readex-latin.woff2);font-weight:160 700;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
+:root{color-scheme:light dark;--bg:#fff;--ink:#1d1512;--soft:#6a5a53;--band:#ffb09c;--ok:#d5f2df;--bad:#ffe3da;--quiet:#f3ebe7;--btn:#1d1512;--btnink:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#171210;--ink:#f7ece7;--soft:#c0aea6;--band:#6b2f22;--ok:#1d4a30;--bad:#55281d;--quiet:#2b211c;--btn:#ffb09c;--btnink:#1d1512}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 'Readex Pro',system-ui,sans-serif;overflow-x:clip}
+h1{font-size:32px;line-height:1.2;margin:0 0 4px}
+h2{font-size:22px;line-height:1.35;margin:0 0 6px}
+p{margin:0 0 12px;max-width:62ch}
+ul{margin:0 0 12px;padding-inline-start:20px}li{margin-bottom:6px}
+.in{max-width:640px;margin:auto;padding-inline:16px}
+header{background:var(--band);padding-block:22px 6px}header p{margin:0}
+#stage{background:var(--band);padding-block:20px 26px}
+#stage .msg{background:none;padding:0}#stage .msg.bad{font-weight:600}
+select{width:100%;height:48px;padding:0 10px;margin-bottom:12px;border:2px solid var(--ink);border-radius:12px;background:var(--bg);color:inherit;font:16px 'Readex Pro',system-ui,sans-serif}
+.file{display:inline-flex;align-items:center;min-height:48px;margin:0;padding:10px 20px;border-radius:12px;border:2px solid var(--btn);cursor:pointer}.file input{position:absolute;opacity:0;width:1px;height:1px}.file:focus-within,select:focus-visible{outline:3px solid #e8604c;outline-offset:3px}
+#panel{border-radius:20px;background:#0f1720;color:#eef3f8;padding:12px;box-shadow:0 8px 0 #0003}
+main{padding-block:24px 48px}
+[hidden]{display:none!important}
+.num{direction:ltr;unicode-bidi:isolate}
+.step{color:var(--soft);margin:0 0 2px;font-size:15px}
+label{display:block;font-weight:600;margin-bottom:6px}
+textarea{display:block;width:100%;border:0;border-radius:14px;padding:14px;direction:ltr;text-align:left;color:#eef3f8;background:#0f1720;font:16px/26px ui-monospace,Menlo,Consolas,monospace}
+#mine{height:120px;resize:vertical;white-space:pre;overflow:auto}
+:is(textarea,button,summary):focus-visible{outline:3px solid #e8604c;outline-offset:3px}
+.msg{margin:12px 0;padding:12px 14px;border-radius:12px;background:var(--quiet);max-width:none}
+.msg.ok{background:var(--ok);font-weight:600}.msg.bad{background:var(--bad)}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+button{min-height:48px;padding:10px 20px;border-radius:12px;border:2px solid var(--btn);font:600 16px 'Readex Pro',system-ui,sans-serif;background:none;color:inherit;cursor:pointer}
+.main{background:var(--btn);color:var(--btnink)}
+#tabs{display:flex;gap:6px;margin-bottom:10px}
+#tabs button{flex:1 1 auto;min-height:44px;padding:4px 6px;font-size:14px;border:0;background:#1b2733;color:#dbe5ee}
+#tabs button[aria-pressed=true]{background:#eef3f8;color:#0f1720}
+#bars{display:flex;direction:ltr;gap:2px;height:142px}
+#bars button{flex:1 1 0;min-height:0;padding:0;border:0;border-radius:6px;display:flex;flex-direction:column;color:#b9c7d4;font-size:15px;line-height:22px}
+#bars button[aria-pressed=true]{background:#1b2733;color:#fff}
+.plot{position:relative;flex:1;width:100%}
+.plot i{position:absolute;bottom:0;inset-inline:14%;background:#28c0a8;border-radius:4px 4px 0 0;transition:height .35s}
+.plot u{position:absolute;inset-inline:3%;height:4px;margin-bottom:-2px;background:#fff;border-radius:2px;box-shadow:0 0 0 2px #0f1720;transition:bottom .35s}
+@media(prefers-reduced-motion:reduce){.plot *{transition:none}}
+#key{display:flex;gap:16px;font-size:14px;color:#b9c7d4;margin-top:6px}
+#key span{display:flex;align-items:center;gap:6px}
+#key i{width:12px;height:12px;border-radius:3px;background:#28c0a8}#key u{width:16px;height:4px;border-radius:2px;background:#fff}
+#verdict{margin:6px 0 0;font-size:15px;line-height:1.55;max-width:none}#verdict b{font-size:18px}
+#drill,#limits{padding-top:28px}
+#hits{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;direction:ltr}
+#hits span{background:var(--quiet);border-radius:8px;padding:4px 10px}
+summary{cursor:pointer;min-height:44px;padding-block:8px;font-weight:600}
+table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:6px 8px;border-bottom:1px solid var(--quiet)}
+td{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>كاشف الأرقام الغريبة</h1><p>بيقارن أول خانة من كل مبلغ مع اللي بيطلع عادةً بالمبالغ الطبيعية، وبيقلّك وين تفتّش. مناسب للفواتير والمصاريف والتبرعات.</p></div></header>
+<div id="stage"><div class="in">
+  <label for="mine">الصق المبالغ من Excel</label>
+  <textarea id="mine" spellcheck="false" autocomplete="off" placeholder="1,250.50&#10;87&#10;340"></textarea>
+  <p id="read" class="msg" role="status">بدنا 110 مبالغ على الأقل. الأرقام بتضل على جهازك: ما بتنبعت لحدا وما بتنحفظ.</p>
+  <div id="colbox" hidden><label for="col">عمود المبلغ</label><select id="col"></select></div>
+  <div id="sheetbox" hidden><label for="sheet">الورقة</label><select id="sheet"></select></div>
+  <div class="acts"><button id="check" class="main">افحصها</button><label class="file">اختار ملف Excel أو CSV<input id="file" type="file" accept=".xlsx,.csv,.tsv,.txt"></label></div>
+</div></div>
+<main class="in">
+  <div id="panel">
+    <div id="tabs" role="group" aria-label="القائمة"></div>
+    <div id="bars"></div>
+    <div id="key"><span><i></i>اللي طلع</span><span><u></u>المتوقع</span></div>
+    <p id="verdict" role="status"></p>
+  </div>
+  <section id="drill">
+    <h2 id="dt"></h2>
+    <p id="dd"></p>
+    <div id="hits"></div>
+    <div class="acts"><button id="copy">انسخ هالمبالغ مع أرقام الأسطر</button></div>
+    <details><summary>كل الخانات بجدول</summary><table><thead><tr><th>الخانة</th><th>طلع</th><th>المتوقع</th><th>الفرق</th></tr></thead><tbody id="rows"></tbody></table></details>
+  </section>
+  <section id="limits">
+    <h2>قبل ما تصدّق النتيجة</h2>
+    <p>الفحص بيقلّك وين تفتّش، مش مين الغلطان. الفرق عن المتوقع سبب تراجع المستندات، مش دليل احتيال.</p>
+    <ul>
+      <li><b>بيناسب</b> مبالغ طبيعية من صغير لكبير: فواتير، مصاريف، تبرعات، دفعات موردين.</li>
+      <li><b>ما بيناسب</b> أرقام إلها حدود أو نمط: رواتب، أسعار ثابتة، أرقام هواتف، أرقام فواتير متسلسلة. رح تطلع غريبة وهي سليمة.</li>
+      <li><b>النتيجة القريبة مش براءة.</b> مبلغ مزوّر واحد كبير ما بيبيّن هون.</li>
+      <li><b>حتى القوائم السليمة</b> اللي بيناسبها الفحص، وحدة من كل 100 تقريباً رح تعطي إنذار بالصدفة.</li>
+    </ul>
+    <h2>كيف بيحسب؟</h2>
+    <p>بالمبالغ الطبيعية، الخانة 1 بتيجي بالأول حوالي 30% من المرات، والـ 9 أقل من 5%. اسمه قانون بنفورد. الأداة بتقيس البعد عنه بفحص كاي تربيع، والحد 20.09. وفوق 5000 مبلغ بتستعمل متوسط الفرق، والحد 1.5%، لأن كاي تربيع بيصير حساس زيادة.</p>
+    <p class="step">القوائم الثلاث الجاهزة أمثلة مولّدة، مش بيانات حقيقية. السالب بينعد من غير إشارته، والصفر ما بينعد.</p>
+  </section>
+<p class="in"><a href="../" style="color:inherit">كل الأدوات المجانية</a></p>
+</main>
+<script src="../paid-twice/core.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const D=[1,2,3,4,5,6,7,8,9];
+const LIMIT=20.09; // كاي تربيع، 8 درجات حرية، 1%
+const MIN=110;     // أقل عدد بيخلّي المتوقع للخانة 9 خمسة أو أكثر
+const BIG=5000,MAD=.015; // للقوائم الكبيرة: حد نيغريني لمتوسط الفرق
+const NARROW=100;  // أكبر مبلغ على أصغر مبلغ: تحتها المدى ضيق على الفحص
+
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const bell=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
+const spend=r=>Math.max(.05,Math.round(40*Math.exp(1.6*bell(r))*100)/100);
+const make=(n,seed,f)=>{const r=rng(seed);return Array.from({length:n},()=>f(r))};
+const lined=a=>a.map((x,i)=>({x,line:i+1}));
+const SETS={
+  mine:{name:'أرقامي',list:null},
+  odd:{name:'مثال: غريبة',list:lined([...make(340,7,spend),...make(60,21,r=>450+Math.floor(r()*50))])},
+  clean:{name:'مثال: عادية',list:lined(make(400,7,spend))},
+  pay:{name:'مثال: رواتب',list:lined(make(300,5,r=>Math.min(890,Math.max(320,Math.round((500+110*bell(r))/5)*5))))}
+};
+const lead=n=>+n.toExponential()[0];
+const ben=d=>Math.log10(1+1/d);
+const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:3});
+const one=n=>(Math.round(n*10)/10).toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const iso=s=>`\u2066${s}\u2069`;
+
+function analyse(list){
+  const n=list.length,c=Array(10).fill(0);
+  for(const {x} of list)c[lead(x)]++;
+  const want=D.map(d=>ben(d)*n);
+  const score=D.reduce((s,d)=>s+(c[d]-want[d-1])**2/want[d-1],0);
+  const mad=D.reduce((s,d)=>s+Math.abs(c[d]-want[d-1])/n,0)/9;
+  const top=D.reduce((a,d)=>c[d]-want[d-1]>c[a]-want[a-1]?d:a,1);
+  const s=list.map(r=>r.x).sort((a,b)=>a-b),q=p=>s[Math.round(p*(n-1))];
+  const verdict=n<MIN?'few':q(.99)/q(.01)<NARROW?'narrow':(n>BIG?mad>MAD:score>LIMIT)?'far':'near';
+  return{n,c,want,score,mad,top,verdict};
+}
+
+let set='odd',pick=0,A;
+function render(){
+  const list=SETS[set].list;A=analyse(list);
+  const {n,c,want,score,mad,top,verdict}=A,d=pick||top;
+  $('tabs').innerHTML=Object.entries(SETS).filter(([,s])=>s.list).map(([k,s])=>`<button data-k="${k}" aria-pressed="${k===set}">${s.name}</button>`).join('');
+  const high=Math.max(.32*n,...c)*1.05;
+  if(!$('bars').children.length) $('bars').innerHTML=D.map(x=>`<button data-d="${x}"><span class="plot"><i></i><u></u></span>${x}</button>`).join('');
+  [...$('bars').children].forEach((b,i)=>{
+    const [bar,line]=b.firstChild.children;
+    bar.style.height=c[i+1]/high*100+'%';line.style.bottom=want[i]/high*100+'%';
+    b.setAttribute('aria-pressed',d===i+1);b.setAttribute('aria-label',`الخانة ${i+1}: طلعت ${c[i+1]}، والمتوقع ${one(want[i])}`);
+  });
+  const how=n>BIG?`متوسط الفرق ${iso((mad*100).toFixed(2)+'%')}، والحد 1.5%`:`العلامة ${one(score)}، والحد ${LIMIT}`;
+  const [b,t]={
+    few:['الأرقام قليلة للحكم',`عدد المبالغ ${n}، وبدنا ${MIN} على الأقل.`],
+    narrow:['الفحص مش مناسب لهالقائمة','المبالغ محصورة بمدى ضيق، فطبيعي تبعد عن المتوقع حتى لو سليمة.'],
+    far:['بعيدة عن المتوقع، راجعها',`${how}. أكثر زيادة عند الخانة ${top}: طلعت ${fmt(c[top])} مرة والمتوقع ${one(want[top-1])}.`],
+    near:['قريبة من المتوقع',`${how}. هاد مش إثبات إنها سليمة.`]
+  }[verdict];
+  $('verdict').innerHTML=`<b>${b}</b><br>${t}`;
+  const seen=new Map();for(const {x} of list)if(lead(x)===d)seen.set(x,(seen.get(x)||0)+1);
+  const all=[...seen].sort((a,b)=>b[1]-a[1]||b[0]-a[0]);
+  $('dt').textContent=`المبالغ اللي بتبلّش بـ ${d}`;
+  $('dd').textContent=`طلعت ${fmt(c[d])} مرة، والمتوقع ${one(want[d-1])}. `+(all.length>40?`هدول أول 40 من ${fmt(all.length)}، والمكرر أول. `:'')+'اكبس أي عمود بالرسمة لتشوف خانة ثانية.';
+  $('hits').innerHTML=all.slice(0,40).map(([x,k])=>`<span>${fmt(x)}${k>1?` <b>× ${k}</b>`:''}</span>`).join('');
+  $('copy').hidden=!all.length;$('copy').textContent=COPY;
+  $('rows').innerHTML=D.map(x=>{const g=Math.round(c[x]-want[x-1]);return `<tr><td>${x}</td><td>${fmt(c[x])}</td><td>${one(want[x-1])}</td><td><span class="num">${g>0?'+':''}${g}</span></td></tr>`}).join('');
+}
+const COPY='انسخ هالمبالغ مع أرقام الأسطر';
+$('tabs').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k){set=k;pick=0;render()}};
+$('bars').onclick=e=>{const b=e.target.closest('button');if(b){pick=+b.dataset.d;render()}};
+$('copy').onclick=async()=>{
+  const d=pick||A.top,t='السطر\tالمبلغ\n'+SETS[set].list.filter(r=>lead(r.x)===d).map(r=>r.line+'\t'+r.x).join('\n');
+  try{await navigator.clipboard.writeText(t);$('copy').textContent='انتسخوا. الصقهم بـ Excel'}catch{$('copy').textContent='المتصفح ما سمح بالنسخ'}
+};
+
+// ---- القراءة: core.js بيعرف يقرأ الجداول والملفات ----
+const PRIVATE=' الأرقام بتضل على جهازك.';
+let sheets=[],table=[];
+const note=(t,bad)=>{$('read').textContent=t;$('read').className='msg'+(bad?' bad':'')};
+const width=t=>t.reduce((m,r)=>Math.max(m,r.length),0);
+function openSheet(i){
+  table=sheets[i].table;
+  const w=width(table),g=guess(table);
+  let col=g.map.amount;
+  // إذا ما عرف من العناوين، بياخد أكثر عمود فيه أرقام
+  if(col<0) col=[...Array(w).keys()].map(k=>[table.filter(r=>toAmount(r[k])).length,k]).sort((a,b)=>b[0]-a[0]||b[1]-a[1])[0]?.[1]??0;
+  $('sheetbox').hidden=sheets.length<2;
+  $('sheet').innerHTML=sheets.map((s,k)=>`<option value="${k}"${k===i?' selected':''}>${esc(s.name)}</option>`).join('');
+  $('colbox').hidden=w<2;
+  $('col').innerHTML=[...Array(w).keys()].map(k=>{const h=g.head>=0?table[g.head][k]:table.find(r=>r[k]!==undefined&&r[k]!=='')?.[k];return `<option value="${k}"${k===col?' selected':''}>${k+1}: ${esc(String(h??'').slice(0,30)||'فاضي')}</option>`}).join('');
+  useCol(col);
+}
+function useCol(k){
+  const list=[];let skipped=0;
+  table.forEach((r,i)=>{
+    const v=r[k];if(v===undefined||String(v).trim()==='')return;
+    const x=Math.abs(toAmount(v));
+    x>0&&isFinite(x)?list.push({x,line:i+1}):skipped++;
+  });
+  if(!list.length) return note('ما لقيت مبالغ بهالعمود. اختار عمود ثاني.',true);
+  SETS.mine.list=list;set='mine';pick=0;
+  note(`قرأت ${fmt(list.length)} من المبالغ، أولهم: ${list.slice(0,3).map(r=>iso(fmt(r.x))).join(' ، ')}.`+(skipped?` وتركت ${fmt(skipped)} لأنها مش مبالغ، زي العنوان والأصفار.`:'')+PRIVATE);
+  render();
+}
+$('sheet').onchange=e=>openSheet(+e.target.value);
+$('col').onchange=e=>useCol(+e.target.value);
+const biggest=()=>sheets.reduce((b,s,i)=>s.table.length>sheets[b].table.length?i:b,0);
+function open(list){sheets=list;openSheet(biggest());if(set==='mine')$('panel').scrollIntoView({block:'center'})}
+$('check').onclick=()=>{
+  const t=$('mine').value;
+  if(!t.trim()) return note('الصق المبالغ أول، أو اختار ملف.',true);
+  document.activeElement?.blur?.();
+  // عمود واحد: كل سطر مبلغ، والفاصلة جزء من الرقم
+  const single=!/[\t;]/.test(t);
+  open([{name:'',table:single?t.split(/\r?\n/).map(l=>[l.trim()]):parseText(t)}]);
+};
+$('file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  note('عم بقرأ الملف…');
+  try{
+    const buf=await f.arrayBuffer(),b=new Uint8Array(buf);let list;
+    if(b[0]===0x50&&b[1]===0x4b) list=await readXlsx(buf,t=>new DOMParser().parseFromString(t,'application/xml'));
+    else if(b[0]===0xd0&&b[1]===0xcf) return note('هاد ملف xls قديم أو محمي بكلمة سر. احفظه من Excel بصيغة xlsx، أو انسخ العمود والصقه.',true);
+    else{
+      let t;try{t=new TextDecoder(b[0]===0xff&&b[1]===0xfe?'utf-16le':'utf-8',{fatal:true}).decode(buf)}catch{t=new TextDecoder('windows-1256').decode(buf)}
+      list=[{name:'',table:parseText(t)}];
+    }
+    if(!list.length) return note('الملف فاضي.',true);
+    open(list);
+  }catch(err){console.error(err);note('ما قدرت أقرأ الملف. افتحه بـ Excel، انسخ عمود المبالغ، والصقه فوق.',true)}
+};
+render();
+}
+</script>
+<script>if ('serviceWorker' in navigator && /github\.io$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('../sw.js')</script>
+</body>
+</html>
