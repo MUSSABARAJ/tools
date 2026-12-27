@@ -14,6 +14,8 @@ function go() { const h = location.hash.slice(1), v = show[h] ? h : 'home'; for 
   document.body.classList.toggle('at-home', v === 'home'); document.querySelectorAll('#top nav a').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); show[v](); scrollTo(0, 0) }
 const big = () => { document.documentElement.classList.toggle('big', S.big); $('big').setAttribute('aria-pressed', S.big) };
 $('big').onclick = () => { S.big = !S.big; save(); big() };
-addEventListener('hashchange', go); big(); go();
-if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
+addEventListener('hashchange', go);
+addEventListener('storage', e => { if (e.key === KEY) { load(); big(); go() } }); // نافذة ثانية حفظت: منعرض آخر نسخة بدل ما نمسحها
+ big(); go();
+if ('serviceWorker' in navigator && /github\.io$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

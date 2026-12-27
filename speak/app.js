@@ -11,7 +11,13 @@ let S = {ui:null, to:null, me:blank()};
 let example = false, speech = null, picture = null, sureTimer = 0;
 
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } };
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch {} };
+let unsaved = false;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); unsaved = false } catch { unsaved = true } $('unsaved').hidden = !unsaved };
+// Another window may have changed the card: show its version, unless someone is typing here.
+function sync() {
+  const x = load(); if (unsaved || !x?.me || $('form').contains(document.activeElement) || JSON.stringify(x.me) === JSON.stringify(S.me)) return;
+  S.me = {...blank(), ...x.me}; render();
+}
 const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth()+1, d.getDate()].map(n => String(n).padStart(2,'0')).join('-') };
 const at = lang => LANGS.indexOf(lang);
 const t = (key, lang = S.ui) => UI[key][at(lang)];
@@ -244,6 +250,8 @@ function start(kept) {
   S.me.all = S.me.all.filter(k => k === 'nka' || ALLERGIES[k]); S.me.con = S.me.con.filter(k => CONDITIONS[k]);
   render(); window.speechSynthesis?.getVoices();
 }
+addEventListener('storage', e => { if (e.key === KEY) sync() });
+addEventListener('visibilitychange', () => { if (!document.hidden) sync() });
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => S);
 hot?.ready ? hot.ready(start) : start(hot?.data);

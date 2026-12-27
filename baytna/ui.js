@@ -8,9 +8,14 @@ const START = () => ({ big:false,
   food:{adults:2, kids:2, days:7, budget:25, style:1, meat:2, oven:true, freezer:true, no:[], prices:{}, pantry:[{id:'rice', q:1000, exp:99}, {id:'tomato', q:1000, exp:2}, {id:'onion', q:500, exp:99}], sample:true, plan:null, lock:[], done:{}},
   safe:{preset:'flat', home:null, meet:'', num:'911', near:'', checks:{}, drills:[]},
   peace:{mode:'split', names:['', ''], items:['', '', ''], opts:['', '', '']} });
-let S = START();
-try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) for (const k in S) S[k] = typeof S[k] === 'object' ? {...S[k], ...o[k]} : o[k] ?? S[k] } catch {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch {} };
+let S;
+function load() {
+  S = START(); let raw = null; try { raw = localStorage.getItem(KEY) } catch {}
+  if (raw) try { const o = JSON.parse(raw); for (const k in S) S[k] = typeof S[k] === 'object' ? {...S[k], ...o[k]} : o[k] ?? S[k] }
+    catch { S = START(); try { localStorage.setItem(KEY + '-damaged', raw) } catch {} } // بنحتفظ بالنسخة الخربانة بدل ما تنمسح مع أول حفظ
+}
+load();
+const save = () => { let ok = true; try { localStorage.setItem(KEY, JSON.stringify(S)) } catch { ok = false } $('unsaved').hidden = ok };
 let toastT; const toast = s => { $('toast').textContent = s; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 2600) };
 const copy = async s => { try { await navigator.clipboard.writeText(s); toast('انتسخ') } catch { toast('ما زبط النسخ من هالمتصفح') } };
 const wa = s => 'https://wa.me/?text=' + encodeURIComponent(s);
