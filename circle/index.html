@@ -2,10 +2,15 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>دفتر الجمعية</title>
+<title>دفتر الجمعية: مين دفع ومين الدور عليه | Savings circle ledger</title>
 <meta name="claude:search" content="دفتر الجمعية: a free ledger for a savings circle (جمعية, ROSCA, tanda, susu, chama). The organiser lists the turns, draws the order by lot, ticks who paid each round, sees who is late and whose turn it is on a ring of coins, and sends ready WhatsApp messages. Arabic first, with English. Bright yellow page with a large ring.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;700;800&display=swap">
+<meta name="description" content="دفتر مجاني للجمعية بين الأهل والأصحاب: رتّب الأدوار أو اعمل قرعة، علّم مين دفع، وشوف مين متأخر، وابعت التذكير عالواتساب. بدون حساب وبدون نت.">
+<link rel="canonical" href="https://mussabaraj.github.io/tools/circle/">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta property="og:type" content="website"><meta property="og:title" content="دفتر الجمعية"><meta property="og:description" content="دفتر مجاني للجمعية بين الأهل والأصحاب: رتّب الأدوار أو اعمل قرعة، علّم مين دفع، وشوف مين متأخر، وابعت التذكير عالواتساب. بدون حساب وبدون نت.">
+<meta property="og:url" content="https://mussabaraj.github.io/tools/circle/"><meta property="og:image" content="https://mussabaraj.github.io/tools/circle/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="fonts.css">
 <style>
 :root{color-scheme:light dark;--sun:light-dark(#ffc629,#4a3500);--on:light-dark(#2a1038,#fff3cf);--bg:light-dark(#fff,#1b1022);--ink:light-dark(#2a1038,#f6ecfa);--soft:light-dark(#f4ecf7,#2d1c37);--line:light-dark(#9b83a8,#7d638b);--plum:light-dark(#5b1a7a,#d9a8f0);--onplum:light-dark(#fff,#2a1038);--late:light-dark(#b3261e,#ffb0a6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -57,12 +62,14 @@ label>span{display:block;font-weight:700;margin-bottom:4px}.hint{font-size:15px;
 .err{color:var(--late);font-weight:700}
 dialog{border:0;border-radius:18px;padding:clamp(18px,4vw,32px);width:min(640px,calc(100vw - 24px));background:var(--bg);color:var(--ink);max-height:calc(100dvh - 24px);overflow:auto}dialog::backdrop{background:#1b1022b3}
 dialog>*+*{margin-top:14px}dialog textarea{min-height:130px;direction:ltr;font-size:16px}
+.unsaved{background:var(--late);color:var(--bg);font-weight:700}.unsaved p{margin-bottom:12px}
 #toast{position:fixed;inset-inline:16px;bottom:18px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:12px;font-weight:700;z-index:9}
 @media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}.ring{max-width:400px}}
 @media(max-width:560px){form{grid-template-columns:minmax(0,1fr)}.acts>*{flex:1 1 auto}}
 </style>
 </head>
 <body>
+<section class="band unsaved" id="unsaved" role="alert" hidden><p data-t="unsaved"></p><button id="unsavedBak" data-t="backup"></button></section>
 <section class="band sun">
   <div class="top"><div><select id="pick"></select><button id="newBtn" data-t="new"></button></div><div><button id="editBtn" data-t="edit"></button><button id="bakBtn" data-t="backup"></button><button id="lang"></button></div></div>
   <div class="stage" id="stage">
@@ -94,4 +101,5 @@ dialog>*+*{margin-top:14px}dialog textarea{min-height:130px;direction:ltr;font-s
   <div class="acts"><button id="resBtn" data-t="res"></button><button id="dlgX" data-t="close"></button></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="core.js"></script><script src="text.js"></script><script src="app.js"></script>
+<script>if ('serviceWorker' in navigator && /github\.io$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('../sw.js')</script>
 </body></html>

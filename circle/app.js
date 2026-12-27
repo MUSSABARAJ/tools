@@ -9,7 +9,24 @@ const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.g
 const iso = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
 const fmtDate = (d, year = true) => new Intl.DateTimeFormat(S.lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB', {day: 'numeric', month: 'long', ...(year && {year: 'numeric'})}).format(d);
 const money = (g, v) => `${new Intl.NumberFormat('en', {maximumFractionDigits: 3}).format(v / 1000)} ${CUR[g.cur]?.[S.lang === 'ar' ? 0 : 1] || g.cur}`;
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch {} };
+// Returns false when the browser refuses to save; the red band then stays until a save works.
+let seen = null, unsaved = false;
+function save() {
+  const text = JSON.stringify(S);
+  try { localStorage.setItem(KEY, text); seen = text; unsaved = false } catch { unsaved = true }
+  $('unsaved').hidden = !unsaved; return !unsaved;
+}
+const stored = () => { try { return localStorage.getItem(KEY) } catch { return null } };
+// Data that can't be read back is set aside before anything is saved over it.
+const setAside = text => { try { localStorage.setItem(KEY + '-damaged', text) } catch {} };
+// Another window may have changed the circles: take its version, keep the round, form and language of this one.
+function sync() {
+  const text = stored(); if (unsaved || !text || text === seen) return;
+  let x; try { x = JSON.parse(text) } catch { return }
+  seen = text; S.groups = (x.groups || []).map(Core.clean).filter(Boolean);
+  if (!S.groups.some(g => g.id === S.cur)) { S.cur = S.groups[0]?.id || ''; round = Core.current(group(), today()) }
+  if (!S.draft) render();
+}
 const group = () => S.groups.find(g => g.id === S.cur) || sample;
 const isSample = () => group() === sample;
 
@@ -129,7 +146,7 @@ $('form').onsubmit = e => {
   e.preventDefault();
   const {g, err} = fromDraft(); if (err) { $('err').textContent = err; return }
   const i = S.groups.findIndex(x => x.id === g.id); if (i < 0) S.groups.push(g); else S.groups[i] = g;
-  S.cur = g.id; S.draft = null; round = Core.current(g, today()); save(); render(); scrollTo(0, 0); toast(T().saved);
+  S.cur = g.id; S.draft = null; round = Core.current(g, today()); const ok = save(); render(); scrollTo(0, 0); if (ok) toast(T().saved);
 };
 $('del').onclick = () => twice($('del'), T().delSure, () => {
   S.groups = S.groups.filter(g => g.id !== S.draft.id); S.cur = S.groups[0]?.id || ''; S.draft = null; round = Core.current(group(), today()); save(); render();
@@ -153,6 +170,7 @@ $('schedBtn').onclick = () => { const g = group(); copy(T().mSched(g.name, money
 
 const backup = () => JSON.stringify({app: KEY, groups: S.groups});
 $('bakBtn').onclick = () => { $('res').value = ''; $('resFile').value = ''; $('resErr').textContent = ''; $('bakSave').disabled = $('bakCopy').disabled = !S.groups.length; $('dlg').showModal() };
+$('unsavedBak').onclick = () => $('bakBtn').onclick();
 $('dlgX').onclick = () => $('dlg').close();
 $('bakCopy').onclick = async () => { try { await navigator.clipboard.writeText(backup()); $('bakCopy').textContent = T().copied } catch { $('bakCopy').textContent = T().noCopy } setTimeout(() => { $('bakCopy').textContent = T().bakCopy }, 2500) };
 $('bakSave').onclick = async () => {
@@ -168,20 +186,24 @@ $('resBtn').onclick = () => {
   if (!list?.length || list.includes(null)) { $('resErr').textContent = T().resBad; return }
   const put = () => {
     list.forEach(g => { const i = S.groups.findIndex(x => x.id === g.id); i < 0 ? S.groups.push(g) : S.groups[i] = g });
-    S.cur = list[0].id; round = Core.current(group(), today()); $('resBtn').textContent = T().res; save(); render(); $('dlg').close(); toast(T().resOk(list.length));
+    S.cur = list[0].id; round = Core.current(group(), today()); $('resBtn').textContent = T().res; const ok = save(); render(); $('dlg').close(); if (ok) toast(T().resOk(list.length));
   };
   if (list.some(g => S.groups.some(x => x.id === g.id)) && armed?.btn !== $('resBtn')) { $('resErr').textContent = T().resSure; twice($('resBtn'), T().res, put) }
   else if (armed?.btn === $('resBtn')) twice($('resBtn'), '', put); else put();
 };
 
 function start(kept) {
-  let old = null; try { old = JSON.parse(localStorage.getItem(KEY)) } catch {}
+  const text = stored(); let old = null; seen = text;
+  try { old = JSON.parse(text) } catch { setAside(text) }
+  if (old?.groups?.some?.(g => !Core.clean(g))) setAside(text);
   old = old || kept;
   if (old) S = {lang: old.lang, groups: (old.groups || []).map(Core.clean).filter(Boolean), cur: old.cur, draft: old.draft || null};
   if (!TEXT[S.lang]) S.lang = 'ar';
   if (!S.groups.some(g => g.id === S.cur)) S.cur = S.groups[0]?.id || '';
   sample = makeSample(); round = Core.current(group(), today()); render();
 }
+addEventListener('storage', e => { if (e.key === KEY) sync() });
+addEventListener('visibilitychange', () => { if (!document.hidden) sync() });
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => S);
 hot?.ready ? hot.ready(start) : start(hot?.data);
