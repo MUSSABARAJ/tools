@@ -18,7 +18,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir _site && cp -r index.html speak circle toolbox _site/
+      - run: mkdir "$RUNNER_TEMP/site" && cp -r index.html */ "$RUNNER_TEMP/site/"
       - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
       - id: deployment
         uses: actions/deploy-pages@v4
