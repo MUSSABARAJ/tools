@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3, "name": "وقّف | Waqqef", "version": "1.0.0", "minimum_chrome_version": "110",
+  "description": "بيوقّف المواقع المزيفة والمبلّغ عنها قبل ما تفتح. Stops fake and reported scam sites before they open.",
+  "permissions": ["webNavigation", "storage"],
+  "background": {"service_worker": "background.js"},
+  "action": {"default_popup": "popup.html", "default_icon": {"128": "icon-128.png"}},
+  "icons": {"128": "icon-128.png"}
+}

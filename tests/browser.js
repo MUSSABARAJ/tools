@@ -22,7 +22,7 @@ const server = http.createServer((q, r) => {
   let ctx = await context(), first = await page(ctx, '');
   await first.evaluate(() => navigator.serviceWorker.ready); await first.waitForFunction(() => navigator.serviceWorker.controller);
   await new Promise(ok => { server.close(ok); server.closeAllConnections() });
-  for (const url of ['', 'speak/', 'circle/', 'toolbox/', 'paid-twice/', 'digits/', 'speak/index.html']) {
+  for (const url of ['', 'speak/', 'circle/', 'toolbox/', 'paid-twice/', 'digits/', 'waqqef/', 'speak/index.html']) {
     const p = await page(ctx, url);
     assert((await p.innerText('body')).length > 60, url + ' is empty offline');
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), url + ' is wider than a phone');
@@ -32,6 +32,15 @@ const server = http.createServer((q, r) => {
     await p.close();
   }
   await ctx.close(); await new Promise(ok => server.listen(new URL(base).port, ok));
+
+  // Scam checker: a shared message is judged and taken out of the address; the list loads; the extension zip is there
+  ctx = await context(); const w = await page(ctx, 'waqqef/?text=' + encodeURIComponent('أبشر: حدّث بياناتك https://absher-sa.top/login'));
+  await w.waitForFunction(() => document.getElementById('listinfo').textContent.length > 20);
+  assert.equal(await w.getAttribute('#top', 'data-level'), 'danger'); assert(!w.url().includes('text='));
+  assert.match(await w.innerText('#listinfo'), /\d{3},\d{3}/); assert(await w.evaluate(() => fetch('waqqef-extension.zip').then(r => r.ok)));
+  const w2 = await page(ctx, 'waqqef/#text=' + encodeURIComponent('بعتلك كود بالغلط & ابعتلي الرمز')); await w2.waitForFunction(() => document.getElementById('msg').value.includes('& ابعتلي')); assert(!w2.url().includes('#text'));
+  await w.fill('#msg', 'شو رأيك نتغدى بكرا؟'); await w.click('#go'); assert.equal(await w.getAttribute('#top', 'data-level'), 'none');
+  await ctx.close();
 
   // Savings circle: two windows keep each other's work
   ctx = await context(); const a = await page(ctx, 'circle/'), b = await page(ctx, 'circle/');
