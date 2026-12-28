@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>وقّف قبل ما تكبس | Waqqef scam checker</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="افحص أي رسالة أو رابط أو ملف قبل ما تكبس. مجاني، والفحص على جهازك. Free scam message and link checker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://mussabaraj.github.io/tools/waqqef/"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#c40d26">
+<meta property="og:type" content="website"><meta property="og:title" content="وقّف قبل ما تكبس"><meta property="og:description" content="الصق الرسالة أو الرابط اللي شاكك فيه، وشوف إذا هو احتيال. مجاني وبدون حساب."><meta property="og:url" content="https://mussabaraj.github.io/tools/waqqef/"><meta property="og:image" content="https://mussabaraj.github.io/tools/waqqef/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top" data-level="idle">
+  <nav><strong data-t="name">وقّف</strong>
+    <label class="sr" for="country" data-t="country">البلد</label>
+    <select id="country"><option value="jo" data-t="jo">الأردن</option><option value="sa" data-t="sa">السعودية</option><option value="xx" data-t="xx">بلد ثاني</option></select>
+    <button id="lang" class="line">English</button></nav>
+  <div class="hero">
+    <div class="work">
+      <h1 data-t="title">وقّف قبل ما تكبس</h1>
+      <p data-t="lead">الصق الرسالة أو الرابط اللي شاكك فيه. الفحص بصير على جهازك، والرسالة ما بتنبعت لأي مكان.</p>
+      <label for="msg" class="sr" data-t="label">الرسالة أو الرابط</label>
+      <textarea id="msg" rows="5" dir="auto" autocomplete="off" spellcheck="false"></textarea>
+      <div class="row"><button id="go" data-t="go">افحص</button><button id="clear" class="line" data-t="clear">امسح</button><button id="pick" class="line" data-t="file">افحص ملف أو صورة QR</button><input id="file" type="file" hidden></div>
+      <div class="row small" id="examples"></div>
+    </div>
+    <div class="sign" aria-hidden="true"><svg viewBox="0 0 200 200"><polygon class="shade" points="61,12 147,12 194,61 194,147 147,194 61,194 12,147 12,61"/><polygon class="face" points="59,4 141,4 196,59 196,141 141,196 59,196 4,141 4,59"/><polygon class="rim" points="62,12 138,12 188,62 188,138 138,188 62,188 12,138 12,62"/><circle class="face c" cx="100" cy="100" r="96"/><circle class="rim c" cx="100" cy="100" r="88"/><polygon class="face d" points="100,2 198,100 100,198 2,100"/><polygon class="rim d" points="100,14 186,100 100,186 14,100"/><text id="signword" x="100" y="104" text-anchor="middle" dominant-baseline="middle">قف</text></svg><i></i></div>
+  </div>
+</header>
+<main>
+  <section id="result" aria-live="polite"></section>
+  <section id="help"><h2 data-t="helpT">انصبت عليك؟ أول دقايق بتفرق</h2><p data-t="helpL"></p><div class="row" id="cases" role="group"></div>
+    <div class="two"><ol id="steps"></ol><div><h3 data-t="numbersT">أرقام التبليغ</h3><dl id="numbers"></dl><p class="note" data-t="check"></p></div></div></section>
+  <section id="lock"><h2 data-t="lockT">سكّر الأبواب قبل ما يدخلوا</h2><p data-t="lockL"></p><div class="bar"><span id="barfill"></span></div><b id="count"></b><ul id="locks"></ul></section>
+  <section id="honest"><h2 data-t="honestT">شو بيعمل، وشو ما بيعمل</h2><dl id="does"></dl></section>
+  <section id="stop"><h2 data-t="stopT"></h2><p data-t="stopL"></p><dl id="stops"></dl><p data-t="stopNote"></p><p><a class="go" href="https://on.quad9.net" target="_blank" rel="noopener noreferrer" data-t="stopTest"></a></p></section>
+  <section id="more"><h2 data-t="moreT"></h2><dl id="ways"></dl><p><a id="zip" class="go" href="waqqef-extension.zip" download data-t="zip"></a></p></section>
+</main>
+<footer><p id="listinfo"></p><p data-t="notgov"></p><h3 data-t="sources">المصادر</h3><ul id="sources"></ul></footer>
+<script src="core.js"></script><script src="file.js"></script><script src="text.js"></script><script src="app.js"></script>
+</body>
+</html>

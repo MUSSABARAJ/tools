@@ -1,0 +1,5 @@
+@font-face{font-family:Kufi;src:url(fonts/kufi-arabic.woff2);font-weight:400 900;unicode-range:U+0600-06FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+*{box-sizing:border-box}body{margin:0;font:16px/1.7 Kufi,system-ui,sans-serif;color:#14161a;background:#fff}h1{margin:0;font-weight:900}ul{padding-inline-start:1.2em}
+.stop{background:#c40d26;color:#fff;min-height:100vh;display:grid;place-items:center;padding:24px}.stop main{max-width:680px}.stop h1{font-size:40px}#host{display:block;font-size:24px;overflow-wrap:anywhere;background:#fff;color:#14161a;padding:8px 14px;border-radius:4px;text-align:start}
+button{font:inherit;font-weight:700;min-height:48px;padding:6px 20px;border-radius:6px;border:2px solid #fff;background:#fff;color:#14161a;cursor:pointer;margin:6px 0 6px 10px}.line{background:none;color:#fff;font-weight:400}
+.pop{width:340px;padding:14px;border-top:10px solid #0a4fa8}.pop h1{font-size:22px}.pop h2{font-size:18px;margin:8px 0}.pop textarea{width:100%;font:inherit;padding:8px}.pop[data-level=danger]{border-color:#c40d26}.pop[data-level=warn]{border-color:#ffc91f}
