@@ -63,6 +63,7 @@ function drawAll() {
   $('examples').innerHTML = `<span>${esc(t.tryit)}</span>` + t.ex.map((e, i) => `<button data-i="${i}">${esc(e)}</button>`).join('');
   $('does').innerHTML = t.honest.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('');
   $('sources').innerHTML = SOURCES.map(([n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)}</a></li>`).join('');
+  $('stops').innerHTML = t.stops.map(([a, b, u]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}<br><a class="go" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t.stopLink)}</a></dd></div>`).join('');
   $('ways').innerHTML = t.ways.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('');
   drawHelp(); drawLock(); drawList(); shown();
 }

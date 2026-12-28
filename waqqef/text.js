@@ -22,6 +22,11 @@ ar: {
     ['بيمسك', 'رسالة أو رابط أو QR بتلصقه هون، ومواقع بتقلّد بنك أو جهة حكومية، وتطبيق أندرويد بده يقرأ رسائلك أو يتحكم بالشاشة.'],
     ['ما بيمسك', 'فايروس شغّال أصلًا على جهازك، أو مكالمة تلفون، أو حيلة جديدة ما شفناها. وما في برنامج بيمسك كل إشي.'],
     ['خلّي معه', 'مضاد الفايروسات اللي على جهازك: Google Play Protect على أندرويد وWindows Security على ويندوز. الاثنين مجانًا، وشغلهم غير شغلنا.']],
+  stopT: 'امنعه من الأساس، مش بس اكشفه', stopL: 'هاي الإعدادات بتشتغل لحالها بالخلفية. Quad9 خدمة مجانية عالمية بتمنع جهازك يفتح المواقع المعروف إنها خطرة، بكل التطبيقات مش بس المتصفح. وبالمقابل، أسماء المواقع اللي بتفتحها بتمر عليها بدل شركة الإنترنت.', stops: [
+    ['آيفون', '1. افتح صفحة Quad9 من سفاري ونزّل ملف HTTPS اللي عنوانه 9.9.9.9.\n2. الإعدادات ← تم تنزيل ملف التعريف ← تثبيت.\n3. الإعدادات ← التطبيقات ← الرسائل، وشغّل «فحص المرسلين غير المعروفين».\nالملف إله تاريخ انتهاء (الحالي 19/1/2027)، فبدك تنزّل الجديد بعده.', 'https://docs.quad9.net/Setup_Guides/iOS/iOS_14_and_later_(Encrypted)/'],
+    ['أندرويد', '1. الإعدادات، وابحث عن «نظام أسماء النطاقات الخاص» أو Private DNS.\n2. اختار «اسم مضيف مزوّد» واكتب dns.quad9.net واحفظ.\n3. من متجر جوجل، تأكد إن Play Protect شغّال.', 'https://docs.quad9.net/Setup_Guides/Android/Android_9%2B_(Encrypted)/'],
+    ['كمبيوتر', 'ركّب إضافة «وقّف» من تحت: بتوقّف الموقع المزيف وقت يفتح. ولحماية كل البرامج، حط Quad9 على ويندوز 11 من الشرح.', 'https://docs.quad9.net/Setup_Guides/Windows/Windows_11_(Encrypted)']],
+  stopLink: 'الشرح من موقع Quad9', stopTest: 'تأكد إنها اشتغلت', stopNote: 'المنع بيوقف المواقع المعروفة بس. موقع جديد من ساعة ممكن يمر، والمكالمات ما بتنمنع هيك. وإذا مستعمل VPN أو iCloud Private Relay، الحجب ما بيشتغل معهم.',
   moreT: 'خليها جاهزة قبل ما توصلك الرسالة', zip: 'نزّل إضافة المتصفح (zip)', ways: [
     ['أندرويد', 'من قائمة كروم اختار «إضافة إلى الشاشة الرئيسية». بعدها من الواتساب: اضغط مطولًا على الرسالة، «مشاركة»، واختار «وقّف».'],
     ['آيفون', 'من سفاري: «مشاركة» ثم «إضافة إلى الشاشة الرئيسية». وبعدها انسخ الرسالة والصقها هون. وللفحص من زر المشاركة: اعمل اختصار بتطبيق «الاختصارات» فيه «ترميز URL» لنص المشاركة، وبعده «فتح عناوين URL» على mussabaraj.github.io/tools/waqqef/#text= ومعه النص المرمّز.'],
@@ -76,6 +81,11 @@ en: {
     ['Catches', 'A message, link or QR code you paste here, sites that copy a bank or a government service, and Android apps that want to read your texts or control the screen.'],
     ['Misses', 'A virus already running on your device, a phone call, or a new trick we have not seen. No program catches everything.'],
     ['Keep using', 'The antivirus already on your device: Google Play Protect on Android and Windows Security on Windows. Both are free, and they do a different job.']],
+  stopT: 'Block it, not just spot it', stopL: 'These settings work on their own in the background. Quad9 is a free worldwide service that stops your device opening sites known to be dangerous, in every app and not only the browser. In exchange, the names of the sites you open pass through it in place of your internet provider.', stops: [
+    ['iPhone', '1. Open the Quad9 page in Safari and download the HTTPS profile for 9.9.9.9.\n2. Settings → Profile Downloaded → Install.\n3. Settings → Apps → Messages, turn on Screen Unknown Senders.\nThe profile has an end date (the current one is 19 January 2027), so download the new one after that.', 'https://docs.quad9.net/Setup_Guides/iOS/iOS_14_and_later_(Encrypted)/'],
+    ['Android', '1. In Settings, search for Private DNS.\n2. Choose the provider hostname option, type dns.quad9.net and save.\n3. In Google Play, check that Play Protect is on.', 'https://docs.quad9.net/Setup_Guides/Android/Android_9%2B_(Encrypted)/'],
+    ['Computer', 'Install the Waqqef extension below: it stops a fake site as it opens. To cover every program, set up Quad9 on Windows 11 with the guide.', 'https://docs.quad9.net/Setup_Guides/Windows/Windows_11_(Encrypted)']],
+  stopLink: 'Guide from Quad9', stopTest: 'Check that it works', stopNote: 'Blocking only stops known sites. A site made an hour ago can get through, and it does not stop phone calls. It does not work together with a VPN or iCloud Private Relay.',
   moreT: 'Have it ready before the message arrives', zip: 'Download the browser extension (zip)', ways: [
     ['Android', 'In the Chrome menu choose “Add to Home screen”. Then in WhatsApp hold the message, tap Share and pick Waqqef.'],
     ['iPhone', 'In Safari tap Share, then “Add to Home Screen”. After that, copy a message and paste it here. To check from the share sheet, make a shortcut in the Shortcuts app: URL Encode the shared text, then Open URLs on mussabaraj.github.io/tools/waqqef/#text= followed by the encoded text.'],
