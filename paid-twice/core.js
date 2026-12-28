@@ -2,6 +2,7 @@
 const latin=s=>String(s??'').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776);
 
 // "1,250.50" و "١٬٢٥٠٫٥" و "(120)" و "120-" و "JOD 85" ... بترجع رقم، أو NaN
+// "0,500" يعني نص، مش خمسمية
 function toAmount(v){
   if(typeof v==='number') return v;
   let s=latin(v).replace(/٬/g,',').replace(/٫/g,'.').replace(/[\u200e\u200f\u00a0\s]/g,'').replace(/[−–]/g,'-');
@@ -11,7 +12,7 @@ function toAmount(v){
   s=s.replace(/'/g,'');
   const c=s.lastIndexOf(','),d=s.lastIndexOf('.');
   if(c>=0&&d>=0) s=c>d?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');
-  else if(c>=0) s=/^\d{1,3}(,\d{3})+$/.test(s)?s.replace(/,/g,''):s.replace(',','.');
+  else if(c>=0) s=/^(?!0+,\d{3}$)\d{1,3}(,\d{3})+$/.test(s)?s.replace(/,/g,''):s.replace(',','.');
   else if((s.match(/\./g)||[]).length>1) s=s.replace(/\./g,'');
   const n=Number(s);
   return neg?-n:n;

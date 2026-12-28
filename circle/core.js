@@ -1,8 +1,11 @@
 // Pure rules of the circle. Money is whole thousandths, so halves of a dinar never drift.
 const Core = {
+  // "0,500" is half, never five hundred. Three decimals count only after a zero, since "1.250" could mean 1250.
   parseAmount(s) {
-    const v = String(s).trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٬/g, '').replace(/٫/g, '.').replace(/,(?=\d{3}(\D|$))/g, '').replace(',', '.');
-    if (!/^\d+(\.\d{1,2})?$/.test(v)) return 0;
+    const v = String(s).trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+      .replace(/^(0+)[,٬](?=\d{3}$)/, '$1.').replace(/^\d{1,3}(\.\d{3})+(?=,\d{1,2}$)/, m => m.replace(/\./g, ''))
+      .replace(/٬/g, '').replace(/٫/g, '.').replace(/,(?=\d{3}(\D|$))/g, '').replace(',', '.');
+    if (!/^(\d+(\.\d{1,2})?|0+\.\d{3})$/.test(v)) return 0;
     return Math.round(Number(v) * 1000);
   },
   // One turn per line; "A + B" is one turn shared equally; a repeated name is the same person with more turns.
